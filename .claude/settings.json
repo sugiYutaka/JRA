@@ -1,0 +1,12 @@
+{
+    "permissions": {
+        "allow": [
+            "Read",
+            "Skill(*)"
+        ],
+        "defaultMode": "plan"
+    },
+    "language": "japanese",
+    "alwaysThinkingEnabled": true,
+    "plansDirectory": "docs/plans"
+}
