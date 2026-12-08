@@ -1,0 +1,5 @@
+# 作業計画メモ（Claude Code の plan モードが出力する）
+docs/plans/
+
+# 接続情報・パスワード
+db/.env
