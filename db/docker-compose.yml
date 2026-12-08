@@ -1,0 +1,47 @@
+# JRA-VAN (JV-Link) → EveryDB3 → このMySQLコンテナ
+# 起動:   docker compose up -d   （このフォルダで実行）
+# 停止:   docker compose down     （データはボリュームに残る）
+# 接続先: EveryDB3 から 127.0.0.1 : ${MYSQL_PORT} / DB=${MYSQL_DATABASE} / USER=${MYSQL_USER}
+# 接続情報は同じフォルダの .env に記載
+
+services:
+  mysql:
+    # EveryDB3側のMySQLドライバとの認証互換性を考えて 8.0 系を使う
+    image: mysql:8.0
+    container_name: jravan-mysql
+    restart: unless-stopped
+    ports:
+      # 自分のPCからだけ接続可能（LAN内の他PCからは接続できない）
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Tokyo
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+09:00
+      # 大量の一括INSERT向けの設定
+      - --max_allowed_packet=256M
+      - --innodb_buffer_pool_size=2G
+      - --innodb_redo_log_capacity=1G
+      # 古いドライバでも接続できるよう、旧認証方式を既定にする
+      - --default-authentication-plugin=mysql_native_password
+    volumes:
+      # 名前付きボリューム（Windowsのフォルダに直接マウントすると遅いため）
+      - jravan-data:/var/lib/mysql
+      # バックアップ（mysqldump）の出力先
+      - ./backup:/backup
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      # 初回起動時はDB初期化に数分かかるため、その間の失敗は数えない
+      start_period: 300s
+
+volumes:
+  jravan-data:
+    name: jravan-data
