@@ -23,8 +23,8 @@ JRA/
     └── 例: 阪神JF2026/阪神JF2026_馬体重一覧.xlsx
 ```
 
-> **注意**: 現在動いているコンテナは Windows 側の `F:\案件情報\JRA\db` から起動している。
-> WSL 側の `~/JRA/db` は同じ内容の複製。WSL 側で `docker compose up` するとバックアップ用フォルダの参照先が変わり、コンテナが作り直されるため、**起動・停止は F: 側で行う**。
+> **注意**: コンテナは WSL 上の Docker Engine で動かし、**起動・停止は WSL 側の `~/JRA/db` で行う**（Docker Desktop は使わない。ADR-003）。
+> Windows 側の `F:\案件情報\JRA\db` にある compose 一式は旧い複製で、使わない。そこや PowerShell から `docker compose up` すると、Docker Desktop で別のコンテナが立ち上がるか、バックアップ用フォルダの参照先が変わってコンテナが作り直される。
 
 ## データベース
 
@@ -70,10 +70,10 @@ docker exec -it jravan-mysql mysql -u everydb -p jravan
 
 Python などから接続する場合も、ホスト `127.0.0.1`・ポート `3306` を指定する。
 
-### コンテナの操作（F: 側で実行）
+### コンテナの操作（WSL のターミナルで実行）
 
 ```bash
-cd "/mnt/f/案件情報/JRA/db"      # PowerShell の場合: cd F:\案件情報\JRA\db
+cd ~/JRA/db
 docker compose up -d             # 起動
 docker compose down              # 停止（データはボリュームに残る）
 docker compose ps                # 状態確認（healthy なら正常）
