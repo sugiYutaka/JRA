@@ -55,9 +55,17 @@ Windows 側から `docker compose` を実行すると Docker Desktop のエン�
 
 2026-12-08 時点で、WSL の `docker compose` は Docker Desktop 由来のプラグイン （`/usr/local/lib/docker/cli-plugins/docker-compose`、v2.39.2-desktop.1）が優先して使われている。 apt で導入済みの `docker-compose-plugin`（5.3.0）に揃えるかは未決。
 
-### 5-2. 起動元を WSL 側 `~/JRA/db` に移す（未実施）
+### 5-2. 起動元を WSL 側 `~/JRA/db` に移す（2026-12-08 実施済み）
 
-2026-12-08 時点で、稼働中のコンテナは `/mnt/f/案件情報/JRA/db` から起動されている。WSL 側から起動し直すと、 バックアップ用バインドマウント（`./backup`）の参照先が変わるためコンテナは作り直しになる（データは §5-3 のボリュームに残る）。 移行後は README.md の「起動・停止は F: 側で行う」の記述を WSL 側に改める。
+それまで `/mnt/f/案件情報/JRA/db` から起動されていたコンテナを、`~/JRA/db` から起動し直した。 バックアップ用バインドマウント（`./backup`）の参照先が変わるためコンテナは作り直しになったが、 移行時点で `jravan` にテーブルは無く、失われたデータは無い（データは §5-3 のボリュームに残る）。
+
+移行後に次を確認した。
+
+- コンテナの作業ディレクトリが `/home/sugiharayutaka/JRA/db`、バックアップ先が `~/JRA/db/backup` になっている
+- `everydb` で `jravan` に接続し、書き込み（作成→登録→読み出し→削除）ができる
+- WSL・Windows の両方から `127.0.0.1:3306` に接続できる
+
+Windows 側 `F:\案件情報\JRA\db` の compose 一式は旧い複製であり、使わない。
 
 ### 5-3. データは名前付きボリューム `jravan-data` に置く
 
